@@ -1,10 +1,3 @@
-Here is a highly professional, "markup-coded" `README.md` using proper Markdown features: **badges**, **emojis**, **syntax highlighting**, and **clean tables**. 
-
-This will make your GitHub repository look like a professional, production-ready backend project. 
-
-Copy everything inside the box below and replace the contents of your `README.md` file:
-
-```markdown
 # 🐾 PawFlip API
 
 ![Java](https://img.shields.io/badge/Java-17-orange?style=for-the-badge&logo=java)
