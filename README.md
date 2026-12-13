@@ -1,135 +1,143 @@
-# PawFlip API
+Here is a highly professional, "markup-coded" `README.md` using proper Markdown features: **badges**, **emojis**, **syntax highlighting**, and **clean tables**. 
 
-REST backend for the PawFlip memory-match Android game: player accounts, cloud game history, statistics and a global leaderboard.
+This will make your GitHub repository look like a professional, production-ready backend project. 
 
-**Stack:** Java 17 · Spring Boot 3.5 · Spring JDBC (`JdbcTemplate`) · MySQL 8 · Bean Validation · BCrypt
+Copy everything inside the box below and replace the contents of your `README.md` file:
 
-## Project structure
+```markdown
+# 🐾 PawFlip API
+
+![Java](https://img.shields.io/badge/Java-17-orange?style=for-the-badge&logo=java)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.5-brightgreen?style=for-the-badge&logo=spring)
+![Spring JDBC](https://img.shields.io/badge/Spring_JDBC-JdbcTemplate-6DB33F?style=for-the-badge&logo=spring)
+![MySQL](https://img.shields.io/badge/MySQL-8.0-blue?style=for-the-badge&logo=mysql)
+
+> REST backend for the **PawFlip** memory-match Android game. Handles player accounts, cloud game history, statistics, and a global leaderboard.
+
+---
+
+## 🚀 Tech Stack
+
+- **Language:** Java 17
+- **Framework:** Spring Boot 3.5
+- **Database:** MySQL 8 & Spring JDBC (`JdbcTemplate`)
+- **Security:** BCrypt, Token-based Auth (Bearer)
+- **Validation:** Bean Validation
+
+---
+
+## 📂 Project Structure
+
+```text
 src/main/java/com/pawflip/api
-├── PawflipApiApplication.java entry point (scheduling enabled)
-├── config/ PasswordConfig (BCrypt), WebConfig (auth interceptor, enum converter)
-├── controller/ Auth, Player, Game, Leaderboard, Health
-├── service/ business rules and result validation
-├── dao/ SQL with JdbcTemplate
-├── dto/ request/response records + ApiResponse envelope
-├── model/ Player, GameResult, Difficulty
-├── security/ AuthInterceptor (Bearer token), TokenService
-├── exception/ GlobalExceptionHandler (uniform JSON errors)
-└── task/ SessionCleanupTask (deletes expired sessions hourly)
+├── PawflipApiApplication.java   # Entry point (scheduling enabled)
+├── config/        # PasswordConfig (BCrypt), WebConfig (auth interceptor)
+├── controller/    # Auth, Player, Game, Leaderboard, Health
+├── service/       # Business rules and result validation
+├── dao/           # SQL with JdbcTemplate
+├── dto/           # Request/Response records + ApiResponse envelope
+├── model/         # Player, GameResult, Difficulty
+├── security/      # AuthInterceptor (Bearer token), TokenService
+├── exception/     # GlobalExceptionHandler (uniform JSON errors)
+└── task/          # SessionCleanupTask (deletes expired sessions hourly)
+
 src/main/resources
 ├── application.properties
-└── schema.sql creates the tables automatically on start-up
+└── schema.sql     # Auto-creates tables on startup
+```
 
-text
+---
 
-## Setup
+## ⚙️ Local Setup
 
-1. Install **JDK 17+** and **MySQL 8** and make sure MySQL is running.
-2. Edit `src/main/resources/application.properties` if your MySQL user/password is not `root` / `admin`
-   (or set the `DB_USERNAME` / `DB_PASSWORD` environment variables).
+1. Install **JDK 17+** and **MySQL 8**, and ensure MySQL is running.
+2. Update `src/main/resources/application.properties` with your MySQL credentials (defaults to `root` / `admin`), or set the `DB_USERNAME` / `DB_PASSWORD` environment variables.
 3. Run `PawflipApiApplication`. The `pawflip` database and its tables are created automatically.
-4. Open <http://localhost:8081/api/health>. You should see `"database":"Connected"`.
+4. Visit `http://localhost:8081/api/health`. You should see `"database":"Connected"`.
 
-## Open in Eclipse
-
+### 🦅 Importing into Eclipse
 1. **File → Import… → Maven → Existing Maven Projects → Next**.
-2. **Root Directory → Browse…** and select the extracted `pawflip-api` folder (the one that contains `pom.xml`).
-3. Make sure `/pom.xml` is ticked, then click **Finish**. Wait for "Building workspace" / dependency download to finish (bottom-right progress bar; needs internet the first time).
-4. If you see a red error mark: right-click the project → **Maven → Update Project… → Force Update of Snapshots/Releases → OK**.
-5. Check the JDK: **Window → Preferences → Java → Installed JREs** must list a JDK 17 or newer. If not, **Add… → Standard VM** and point to the JDK folder.
-   Then right-click the project → **Properties → Java Build Path → Libraries**, select the JRE System Library → **Edit** → choose **JavaSE-17**.
-6. Run: open `src/main/java/com/pawflip/api/PawflipApiApplication.java` → right-click → **Run As → Java Application**.
-   Console should end with `Started PawflipApiApplication … Tomcat started on port 8081`.
-7. Tests: right-click the project → **Run As → JUnit Test** (uses an in-memory H2 database; MySQL not needed).
+2. Browse to the `pawflip-api` folder (containing `pom.xml`).
+3. Click **Finish** and wait for dependencies to download.
+4. *If you see red errors:* Right-click project → **Maven → Update Project… → Force Update of Snapshots/Releases**.
+5. Set JDK: **Window → Preferences → Java → Installed JREs** (ensure JDK 17 is selected). 
+6. Run: Right-click `PawflipApiApplication.java` → **Run As → Java Application**.
 
-## Authentication
+---
 
-`POST /api/auth/login` returns a token. Send it on protected endpoints:
-Authorization: Bearer <token>
+## 🔐 Authentication
 
-text
+Send the generated token in the headers for protected endpoints:
 
-Tokens last 7 days (`pawflip.auth.token-validity-days`). Only a SHA-256 hash of the token is stored.
+```http
+Authorization: Bearer <your_token_here>
+```
 
-## Response format
+> Tokens last for **7 days**. Only a SHA-256 hash of the token is stored in the database.
 
+### Standard Response Format
 ```json
+// Success
 { "success": true,  "message": "Login successful", "data": { ... } }
-{ "success": false, "message": "Validation failed", "errors": { "email": "Email must be a valid email address" } }
-Endpoints
-Method	Path	Auth	Description
-GET	/api/health	–	Server and database status (503 if DB down)
-POST	/api/auth/register	–	Create account → 201
-POST	/api/auth/login	–	Get token
-POST	/api/auth/logout	✔	Invalidate current token
-GET	/api/players/me	✔	Profile
-PATCH	/api/players/me	✔	Change username
-GET	/api/players/me/stats	✔	Totals, high scores and best game per difficulty
-DELETE	/api/players/me/stats	✔	Reset statistics (delete own games)
-POST	/api/games	✔	Submit a completed game → 201 (200 if already submitted)
-GET	/api/games?difficulty=&limit=	✔	Own game history, newest first (default 20, max 100)
-GET	/api/leaderboard?difficulty=EASY&limit=10	–	Global top players, best game each (default 10, max 50)
-difficulty is EASY, MEDIUM or HARD (case-insensitive).
 
-Request bodies
-Register
+// Error
+{ "success": false, "message": "Validation failed", "errors": { "email": "Invalid email" } }
+```
 
-json
-{ "username": "Harsh", "email": "harsh@example.com", "password": "secret123" }
-Username: 3–50 characters (letters, digits, ., _, -). Password: 8–72 characters.
+---
 
-Login
+## 🛠️ API Endpoints
 
-json
-{ "email": "harsh@example.com", "password": "secret123" }
-Update profile
+| Method | Path | Auth | Description |
+| :--- | :--- | :---: | :--- |
+| `GET` | `/api/health` | ❌ | Server and database status |
+| `POST` | `/api/auth/register` | ❌ | Create a new account |
+| `POST` | `/api/auth/login` | ❌ | Authenticate and get token |
+| `POST` | `/api/auth/logout` | ✅ | Invalidate current token |
+| `GET` | `/api/players/me` | ✅ | Get user profile |
+| `PATCH` | `/api/players/me` | ✅ | Change username |
+| `GET` | `/api/players/me/stats` | ✅ | Get stats and best games |
+| `DELETE` | `/api/players/me/stats` | ✅ | Reset statistics |
+| `POST` | `/api/games` | ✅ | Submit a completed game |
+| `GET` | `/api/games` | ✅ | Get user game history |
+| `GET` | `/api/leaderboard` | ❌ | Global top players |
 
-json
-{ "username": "PawMaster" }
-Submit game (fields match the app's GameResult)
+---
 
-json
-{
-  "clientResultId": "6f1c2a4e-9b1d-4c1a-8e2f-3b5d7a9c0e11",
-  "difficulty": "MEDIUM",
-  "score": 770,
-  "moves": 11,
-  "matchedPairs": 8,
-  "elapsedSeconds": 64,
-  "playedAt": 1765400000000
-}
-clientResultId (optional): the app's UUID; resubmitting the same id does not create a duplicate.
+## 📝 Example Requests (cURL)
 
-playedAt (optional): epoch milliseconds; defaults to server time.
+**1. Register a User**
+```bash
+curl -X POST http://localhost:8081/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d "{\"username\":\"Harsh\",\"email\":\"harsh@example.com\",\"password\":\"secret123\"}"
+```
 
-Result validation
-The server rejects results the game cannot produce (same rules as the app):
+**2. Submit a Game**
+```bash
+curl -X POST http://localhost:8081/api/games \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <your_token>" \
+  -d "{\"difficulty\":\"EASY\",\"score\":580,\"moves\":8,\"matchedPairs\":6,\"elapsedSeconds\":42}"
+```
 
-matchedPairs must equal the difficulty's pairs (EASY 6, MEDIUM 8, HARD 10). Only completed games are stored.
+**3. Fetch Global Leaderboard**
+```bash
+curl "http://localhost:8081/api/leaderboard?difficulty=EASY&limit=10"
+```
 
-moves ≥ matchedPairs.
+---
 
-score is a multiple of 10 between max(0, pairs×100 − 10×(moves − pairs)) and pairs×100.
+## 🎮 Connecting the Android App
 
-Accuracy = matchedPairs / moves × 100. Stars: 3 at ≥ 60 %, 2 at ≥ 40 %, otherwise 1.
-Leaderboard order: score ↓, moves ↑, time ↑, most recent first.
+- **Emulator:** Set the base URL to `http://10.0.2.2:8081/api/`
+- **Real Device:** Set the base URL to `http://<your-PC-IPv4>:8081/api/` (Ensure port `8081` is allowed through Windows Firewall).
+- **Requirements:** Ensure the Android app has `INTERNET` permission and `android:usesCleartextTraffic="true"` (or a network security config) for plain HTTP traffic.
 
-Quick test with curl
-bash
-curl -X POST http://localhost:8081/api/auth/register -H "Content-Type: application/json" \
-     -d "{\"username\":\"harsh\",\"email\":\"harsh@example.com\",\"password\":\"secret123\"}"
+---
 
-curl -X POST http://localhost:8081/api/auth/login -H "Content-Type: application/json" \
-     -d "{\"email\":\"harsh@example.com\",\"password\":\"secret123\"}"
+## 👨‍💻 Author
 
-curl -X POST http://localhost:8081/api/games -H "Content-Type: application/json" \
-     -H "Authorization: Bearer <token>" \
-     -d "{\"difficulty\":\"EASY\",\"score\":580,\"moves\":8,\"matchedPairs\":6,\"elapsedSeconds\":42}"
-
-curl "http://localhost:8081/api/leaderboard?difficulty=EASY"
-Calling from the Android app
-Emulator → http://10.0.2.2:8081/api/
-
-Real phone on the same Wi-Fi → http://<your PC's IPv4>:8081/api/ (allow port 8081 in Windows Firewall)
-
-The app needs <uses-permission android:name="android.permission.INTERNET"/> and, for plain HTTP, android:usesCleartextTraffic="true" (or a network security config).
+**Harsh Chaudhari**  
+*MCA Mini Project - Spring JDBC REST API*  
+[GitHub Profile](https://github.com/harsh-chaudhari-web)
